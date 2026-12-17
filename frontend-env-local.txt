@@ -1,0 +1,4 @@
+# Frontend Environment Variables (.env.local)
+# Copy to frontend/.env.local
+
+REACT_APP_API_URL=http://localhost:3001

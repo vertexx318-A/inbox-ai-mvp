@@ -1,0 +1,132 @@
+// Inbox AI - Database Schema (Prisma)
+// Update prisma/.env if using different database
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Clinic profile
+model Clinic {
+  id            String   @id @default(cuid())
+  name          String
+  phone         String   @unique
+  address       String?
+  city          String   @default("Guwahati")
+  whatsappPhone String?  @unique
+
+  aiEnabled     Boolean  @default(true)
+  appointmentAutoCapture Boolean @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  teamMembers   TeamMember[]
+  patients      Patient[]
+  messages      Message[]
+  appointments  Appointment[]
+
+  @@map("clinics")
+}
+
+// Staff members
+model TeamMember {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("staff") // admin, staff
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("team_members")
+}
+
+// Patient contacts
+model Patient {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  name      String
+  phone     String
+  email     String?
+
+  lastMessageAt DateTime?
+  lastVisitAt   DateTime?
+  status        String    @default("active") // active, inactive
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages  Message[]
+  appointments Appointment[]
+
+  @@unique([clinicId, phone])
+  @@map("patients")
+}
+
+// WhatsApp messages
+model Message {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  type      String   @default("incoming") // incoming, outgoing
+  text      String
+
+  aiSuggestion String?
+  aiSuggestionUsed Boolean @default(false)
+
+  externalId String?  @unique // Twilio MessageSid
+
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@map("messages")
+}
+
+// Appointment tracking
+model Appointment {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  appointmentTime DateTime
+  notes       String?
+
+  capturedFrom String? // e.g., "message_id_123"
+  confirmed   Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("appointments")
+}
+
+// Analytics event log
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  clinicId  String
+
+  eventType String  // message_received, reply_sent, appointment_captured, etc.
+  metadata  String? // JSON blob
+
+  createdAt DateTime @default(now())
+
+  @@map("analytics_events")
+}

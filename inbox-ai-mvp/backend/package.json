@@ -1,0 +1,27 @@
+{
+  "name": "inbox-ai-backend",
+  "version": "0.1.0",
+  "description": "Inbox AI - WhatsApp shared inbox SaaS for clinics",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "5.0.0",
+    "express": "4.18.2",
+    "express-async-errors": "3.1.1",
+    "axios": "1.6.0",
+    "dotenv": "16.3.1",
+    "cors": "2.8.5",
+    "jsonwebtoken": "9.0.0",
+    "bcryptjs": "2.4.3",
+    "uuid": "9.0.0"
+  },
+  "devDependencies": {
+    "prisma": "5.0.0"
+  }
+}

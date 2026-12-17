@@ -1,0 +1,123 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Clinic {
+  id            String   @id @default(cuid())
+  name          String
+  phone         String   @unique
+  address       String?
+  city          String   @default("Guwahati")
+  whatsappPhone String?  @unique
+
+  aiEnabled     Boolean  @default(true)
+  appointmentAutoCapture Boolean @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  teamMembers   TeamMember[]
+  patients      Patient[]
+  messages      Message[]
+  appointments  Appointment[]
+
+  @@map("clinics")
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("staff")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("team_members")
+}
+
+model Patient {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  name      String
+  phone     String
+  email     String?
+
+  lastMessageAt DateTime?
+  lastVisitAt   DateTime?
+  status        String    @default("active")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages  Message[]
+  appointments Appointment[]
+
+  @@unique([clinicId, phone])
+  @@map("patients")
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  type      String   @default("incoming")
+  text      String
+
+  aiSuggestion String?
+  aiSuggestionUsed Boolean @default(false)
+
+  externalId String?  @unique
+
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@map("messages")
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  appointmentTime DateTime
+  notes       String?
+
+  capturedFrom String?
+  confirmed   Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("appointments")
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  clinicId  String
+
+  eventType String
+  metadata  String?
+
+  createdAt DateTime @default(now())
+
+  @@map("analytics_events")
+}
