@@ -107,11 +107,11 @@ router.get('/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// PATCH /conversations/:id - Update conversation (stage, assignee, etc)
+// PATCH /conversations/:id - Update conversation (stage, assignee, notes, resolvedAt, etc)
 router.patch('/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const { stage, assignedAgent, status, tags } = req.body;
+    const { stage, assignedAgent, status, tags, notes, resolvedAt } = req.body;
 
     const patient = await prisma.patient.findUnique({
       where: { id },
@@ -127,6 +127,8 @@ router.patch('/:id', authenticateToken, async (req, res) => {
         ...(stage && { stage }),
         ...(assignedAgent && { assignedAgent }),
         ...(status && { status }),
+        ...(notes !== undefined && { notes: notes || null }),
+        ...(resolvedAt && { resolvedAt }),
       },
     });
 
@@ -135,6 +137,8 @@ router.patch('/:id', authenticateToken, async (req, res) => {
       stage: updated.stage,
       assignedAgent: updated.assignedAgent,
       status: updated.status,
+      notes: updated.notes,
+      resolvedAt: updated.resolvedAt,
       tags: tags || [],
     });
   } catch (error) {

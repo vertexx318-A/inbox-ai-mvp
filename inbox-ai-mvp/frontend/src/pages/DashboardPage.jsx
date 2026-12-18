@@ -14,7 +14,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function fetchConversations() {
       try {
-        const response = await api.get('/conversations');
+        const response = await api.get('/api/conversations');
         setConversations(response.data);
         if (response.data.length > 0) {
           setSelectedChatId(response.data[0].id);

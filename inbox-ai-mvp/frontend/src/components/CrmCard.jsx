@@ -3,6 +3,7 @@ import api from '../services/api';
 
 export default function CrmCard({ chat, onUpdateChat }) {
   const [updating, setUpdating] = useState(false);
+  const [notes, setNotes] = useState(chat?.notes || '');
 
   if (!chat) {
     return (
@@ -15,7 +16,7 @@ export default function CrmCard({ chat, onUpdateChat }) {
   const handleStageChange = async (newStage) => {
     setUpdating(true);
     try {
-      const response = await api.patch(`/conversations/${chat.id}`, { stage: newStage });
+      const response = await api.patch(`/api/conversations/${chat.id}`, { stage: newStage });
       onUpdateChat(response.data);
     } catch (err) {
       console.error('Failed to update stage:', err);
@@ -27,10 +28,35 @@ export default function CrmCard({ chat, onUpdateChat }) {
   const handleAssigneeChange = async (agentId) => {
     setUpdating(true);
     try {
-      const response = await api.patch(`/conversations/${chat.id}`, { assignedAgent: agentId });
+      const response = await api.patch(`/api/conversations/${chat.id}`, { assignedAgent: agentId });
       onUpdateChat(response.data);
     } catch (err) {
       console.error('Failed to update assignee:', err);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleNotesChange = async (newNotes) => {
+    setNotes(newNotes);
+    setUpdating(true);
+    try {
+      const response = await api.patch(`/api/conversations/${chat.id}`, { notes: newNotes });
+      onUpdateChat(response.data);
+    } catch (err) {
+      console.error('Failed to update notes:', err);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleResolve = async () => {
+    setUpdating(true);
+    try {
+      const response = await api.patch(`/api/conversations/${chat.id}`, { resolvedAt: new Date().toISOString() });
+      onUpdateChat(response.data);
+    } catch (err) {
+      console.error('Failed to resolve chat:', err);
     } finally {
       setUpdating(false);
     }
@@ -138,11 +164,13 @@ export default function CrmCard({ chat, onUpdateChat }) {
 
         {/* Internal Notes */}
         <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase mb-2">Notes (Phase 2)</p>
+          <p className="text-xs font-semibold text-slate-500 uppercase mb-2">Internal Notes</p>
           <textarea
-            disabled
-            placeholder="Internal notes coming in Phase 2..."
-            className="w-full text-xs rounded-lg border border-slate-200 bg-slate-50 p-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            value={notes}
+            onChange={e => handleNotesChange(e.target.value)}
+            disabled={updating}
+            placeholder="Add internal notes for your team..."
+            className="w-full text-xs rounded-lg border border-slate-200 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
             rows="3"
           />
         </div>
@@ -154,13 +182,18 @@ export default function CrmCard({ chat, onUpdateChat }) {
           disabled
           className="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-100 text-emerald-700 opacity-50 cursor-not-allowed"
         >
-          AI Toggle (Phase 2)
+          AI Toggle (Coming Soon)
         </button>
         <button
-          disabled
-          className="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-slate-200 text-slate-600 opacity-50 cursor-not-allowed"
+          onClick={handleResolve}
+          disabled={updating || chat.resolvedAt}
+          className={`w-full px-3 py-2 text-xs font-semibold rounded-lg transition ${
+            chat.resolvedAt
+              ? 'bg-emerald-100 text-emerald-700 opacity-70 cursor-not-allowed'
+              : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
+          }`}
         >
-          Resolve Chat (Phase 2)
+          {chat.resolvedAt ? '✓ Resolved' : 'Resolve Chat'}
         </button>
       </div>
     </div>

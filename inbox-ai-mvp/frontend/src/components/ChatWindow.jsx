@@ -11,7 +11,7 @@ export default function ChatWindow({ chatId, loading }) {
     async function fetchChat() {
       setChatLoading(true);
       try {
-        const response = await api.get(`/conversations/${chatId}`);
+        const response = await api.get(`/api/conversations/${chatId}`);
         setChat(response.data);
       } catch (err) {
         console.error('Failed to load chat:', err);

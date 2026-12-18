@@ -56,9 +56,11 @@ model Patient {
 
   stage         String    @default("New")
   assignedAgent String    @default("unassigned")
+  notes         String?
 
   lastMessageAt DateTime?
   lastVisitAt   DateTime?
+  resolvedAt    DateTime?
   status        String    @default("active")
 
   createdAt DateTime @default(now())
