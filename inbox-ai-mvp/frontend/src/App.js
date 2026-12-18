@@ -2,14 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { authAPI } from './services/api';
 import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
 import './App.css';
 
-const InboxPage = () => (
-  <div className="page">
-    <h2>📬 Inbox</h2>
-    <p>Main dashboard - message list from wireframe Screen 1</p>
-  </div>
-);
 
 const PatientsPage = () => (
   <div className="page">
@@ -109,7 +104,7 @@ function App() {
 
           <main className="main-content">
             <Routes>
-              <Route path="/" element={<InboxPage />} />
+              <Route path="/" element={<DashboardPage />} />
               <Route path="/patients" element={<PatientsPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />
               <Route path="/settings" element={<SettingsPage />} />

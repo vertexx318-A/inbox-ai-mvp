@@ -54,6 +54,9 @@ model Patient {
   phone     String
   email     String?
 
+  stage         String    @default("New")
+  assignedAgent String    @default("unassigned")
+
   lastMessageAt DateTime?
   lastVisitAt   DateTime?
   status        String    @default("active")

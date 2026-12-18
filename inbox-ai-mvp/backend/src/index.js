@@ -4,6 +4,8 @@ import 'express-async-errors';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 import authRoutes from './routes/auth.js';
+import conversationRoutes from './routes/conversations.js';
+import contactRoutes from './routes/contacts.js';
 import { authenticateToken } from './middleware/auth.js';
 
 dotenv.config();
@@ -20,6 +22,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/contacts', contactRoutes);
 
 app.get('/api/messages', authenticateToken, async (req, res) => {
   res.json({ messages: [] });
